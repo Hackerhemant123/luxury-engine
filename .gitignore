@@ -1,0 +1,29 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local data, settings, and images (contains credentials & runtime state)
+data/
+
+# Rendered outputs & ready-to-post assets
+outputs/
+output/
+
+# Dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Any standalone key, certificate, or token files
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*credentials*.json
+*token*.json
+*secrets*.json

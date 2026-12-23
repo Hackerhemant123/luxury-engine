@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luxury Engine Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Left Dark Sidebar (PeakCut style, collapsible to icons) -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-left">
+          <span class="brand-mark">◆</span>
+          <span class="sidebar-brand-text">Luxury Engine</span>
+        </div>
+        <button id="sidebar-collapse-icon-btn" type="button" class="sidebar-icon-btn" title="Collapse sidebar">◫</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-page="home"><span class="nav-ico">⌂</span><span class="nav-lbl">Home</span></button>
+        <button type="button" class="nav-item" data-page="studio"><span class="nav-ico">✎</span><span class="nav-lbl">Studio</span></button>
+        <button type="button" class="nav-item" data-page="ready"><span class="nav-ico">◈</span><span class="nav-lbl">Ready To Post</span><span class="nav-badge" id="ready-count-badge">0</span></button>
+        <button type="button" class="nav-item" data-page="scheduled"><span class="nav-ico">◷</span><span class="nav-lbl">Schedule content</span><span class="nav-badge" id="scheduled-count-badge">0</span></button>
+        <button type="button" class="nav-item" data-page="queue"><span class="nav-ico">☰</span><span class="nav-lbl">Queue</span></button>
+        <button type="button" class="nav-item" data-page="history"><span class="nav-ico">▦</span><span class="nav-lbl">History &amp; Grid</span></button>
+        <button type="button" class="nav-item" data-page="news"><span class="nav-ico">✦</span><span class="nav-lbl">News &amp; Daily Brief</span></button>
+        <button type="button" class="nav-item" data-page="settings"><span class="nav-ico">⚙</span><span class="nav-lbl">Settings</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ai-sidebar-card" id="sidebar-ai-card" data-page="settings">
+          <div class="ai-card-title">⚡ AI</div>
+          <div class="ai-card-sub" id="sidebar-ai-status">OpenRouter · Not set</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="brand">
+          <div>
+            <h1 id="page-heading">Home</h1>
+            <p id="page-subheading">@trillionairesmensclub · Editorial Studio</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <label class="toggle-pill">
+            <input id="safe-zone-toggle" type="checkbox" />
+            <span>Safe Zone (4:5 / 1:1)</span>
+          </label>
+          <button id="preflight-pill" type="button" class="preflight-pill" title="Click to inspect system preflight check">Checking...</button>
+          <span id="status-pill" class="status-pill">Ready</span>
+        </div>
+      </header>
+
+      <!-- PAGE: HOME -->
+      <section id="page-home" class="app-page">
+        <div id="home-ai-banner" class="ai-warning-banner hidden">
+          <div>
+            <strong>The AI isn't configured yet.</strong>
+            <span>Paste a working OpenRouter, Gemini, or OpenAI key under Settings → AI.</span>
+          </div>
+          <button id="home-open-ai-btn" type="button" class="btn btn-primary btn-sm" style="flex:0 0 auto;">Open AI settings</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-num" id="kpi-drafts">0</div><div class="kpi-label">Drafts in Progress</div></div>
+          <div class="kpi-card"><div class="kpi-num" id="kpi-today">0</div><div class="kpi-label">Rendered Today</div></div>
+          <div class="kpi-card"><div class="kpi-num" id="kpi-queued">0</div><div class="kpi-label">Queued Ideas</div></div>
+          <div class="kpi-card"><div class="kpi-num" id="kpi-week">0</div><div class="kpi-label">Posts This Week</div></div>
+        </div>
+
+        <div class="home-news-section">
+          <div class="home-section-head">
+            <div>
+              <h2>Latest Luxury Stories</h2>
+              <p class="hint">Click any story to select it, then click Create post to open it in Studio.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button id="home-recap-btn" type="button" class="btn btn-secondary btn-sm">Create 24h Recap</button>
+              <button id="home-create-post-btn" type="button" class="btn btn-primary hidden">Create post →</button>
+            </div>
+          </div>
+          <div id="home-bucket-pills" class="preset-row" style="margin-bottom:14px;"></div>
+          <div id="home-news-grid" class="home-news-grid"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: STUDIO -->
+      <section id="page-studio" class="app-page hidden">
+        <main class="workspace" id="workspace">
+    <button id="show-sidebar-btn" type="button" class="floating-show-btn hidden" title="Show controls (H)">
+      Show Controls (H)
+    </button>
+    <section class="controls-panel" id="controls-panel">
+      <div class="sidebar-toolbar">
+        <button id="collapse-all-btn" type="button" class="btn-chip toolbar-btn">Collapse all</button>
+        <button id="expand-all-btn" type="button" class="btn-chip toolbar-btn">Expand all</button>
+        <button id="hide-sidebar-btn" type="button" class="btn-chip toolbar-btn" title="Shortcut: H">Hide sidebar (H)</button>
+      </div>
+      <!-- Story Breakdown / Paste Story / Listicle -->
+      <div class="card">
+        <h2>Carousel Builders</h2>
+        <div class="circle-tabs">
+          <button type="button" class="btn-chip active" id="tab-breakdown">Story Breakdown</button>
+          <button type="button" class="btn-chip" id="tab-listicle">Listicle</button>
+          <button type="button" class="btn-chip" id="tab-paste">Paste Split</button>
+        </div>
+
+        <div id="pane-breakdown">
+          <div class="field-group">
+            <label for="article-url-input">Paste Article Link</label>
+            <div class="ai-row">
+              <input
+                id="article-url-input"
+                type="text"
+                placeholder="https://example.com/luxury-story..."
+              />
+              <button id="fetch-article-btn" type="button" class="btn btn-primary btn-sm" style="flex:0 0 auto;">
+                Fetch Article
+              </button>
+              <button id="cancel-fetch-btn" type="button" class="btn btn-secondary btn-sm hidden" style="flex:0 0 auto;">
+                Cancel
+              </button>
+            </div>
+          </div>
+          <div id="fetch-loading-row" class="fetch-loading-row hidden">
+            <span class="spinner"></span>
+            <span id="fetch-loading-text">Resolving link...</span>
+          </div>
+          <div id="fetch-error-banner" class="error-banner hidden"></div>
+          <div id="extracted-title-wrap" class="field-group hidden">
+            <label for="extracted-title-input">Extracted Title (editable)</label>
+            <input id="extracted-title-input" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="story-breakdown-input">Article Text / Topic (editable, up to 3,000 chars)</label>
+            <textarea
+              id="story-breakdown-input"
+              rows="4"
+              maxlength="3000"
+              placeholder="Enter ONE news topic or paste an article (up to 3,000 chars)..."
+            ></textarea>
+          </div>
+          <div class="preset-row" style="align-items:center;">
+            <label for="breakdown-slide-count" style="font-size:13px;color:var(--muted);">Slides:</label>
+            <select id="breakdown-slide-count" style="width:72px;padding:7px 8px;">
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5" selected>5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+            </select>
+            <button id="generate-breakdown-btn" type="button" class="btn btn-primary btn-sm">
+              Generate Carousel (5 Slides)
+            </button>
+          </div>
+          <div id="fact-check-box" class="fact-check-box hidden">
+            <div class="fact-header-row">
+              <strong>Fact-Check Checklist</strong>
+              <span id="source-line" class="source-line hidden"></span>
+            </div>
+            <label id="source-credit-row" class="checkbox-row hidden" style="margin-bottom:8px;">
+              <input id="source-credit-toggle" type="checkbox" />
+              <span>Show tiny source credit on last slide</span>
+            </label>
+            <div id="fact-check-list" class="fact-check-list"></div>
+          </div>
+        </div>
+
+        <div id="pane-paste" class="hidden">
+          <div class="field-group">
+            <textarea
+              id="paste-story-input"
+              rows="3"
+              placeholder="Paste 7-10 paragraphs separated by blank lines to auto-split..."
+            ></textarea>
+          </div>
+          <button id="split-story-btn" type="button" class="btn btn-secondary btn-sm">
+            Auto-Split into Slides
+          </button>
+        </div>
+
+        <div id="pane-listicle" class="hidden">
+          <div class="field-group">
+            <label for="listicle-cover-title">Listicle Cover Headline</label>
+            <input id="listicle-cover-title" type="text" placeholder="e.g. 6 Most Iconic Jacob & Co. Watches" />
+          </div>
+          <div class="field-group">
+            <label for="listicle-items-input">Items (one per line: Title | subtitle)</label>
+            <textarea id="listicle-items-input" rows="4" placeholder="Bugatti Chiron Tourbillon | Inspired by the W16 engine&#10;Astronomia Casino | Working roulette wheel"></textarea>
+          </div>
+          <label class="checkbox-row">
+            <input id="listicle-reverse-toggle" type="checkbox" />
+            <span>Reverse order (10 down to 1)</span>
+          </label>
+          <button id="build-listicle-btn" type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;">
+            Build Listicle Slides
+          </button>
+        </div>
+
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+          <button id="render-carousel-btn" type="button" class="btn btn-primary btn-sm">
+            Render All Slides
+          </button>
+          <button id="zip-download-link" type="button" class="btn btn-secondary hidden">
+            Download All Slides (PNG)
+          </button>
+        </div>
+      </div>
+
+      <!-- Extracted Images -->
+      <div class="card" id="extracted-images-card">
+        <h2>Extracted Images</h2>
+        <p id="extracted-images-summary" class="extracted-images-summary">Fetch an article to extract images, or upload your own below.</p>
+        <p class="license-disclaimer-note">This is a risk flag, not legal proof. Green means a trusted source, not a guarantee.</p>
+        <div id="extracted-images-grid" class="extracted-images-grid"></div>
+        <input id="extracted-upload-input" type="file" accept="image/*" multiple hidden />
+      </div>
+
+      <!-- Slide Type -->
+      <div class="card">
+        <div class="card-head-row">
+          <h2>Slide Layout</h2>
+          <div style="display:flex;gap:6px;">
+            <button id="reset-slide-layout-btn" type="button" class="btn-chip">Reset Slide</button>
+            <button id="reset-all-5-btn" type="button" class="btn-chip">Reset 5-Slide</button>
+            <button id="regenerate-slide-btn" type="button" class="btn-chip">Regenerate</button>
+          </div>
+        </div>
+        <div id="image-suggestion-banner" class="suggestion-banner hidden"></div>
+        <div class="field-group">
+          <label for="slide-type-select">Slide Type</label>
+          <select id="slide-type-select">
+            <option value="cover">A. Cover / Single Post</option>
+            <option value="photo-text">P. Photo + Text (Isha Style)</option>
+            <option value="text-framed">B. Text + Framed Image</option>
+            <option value="text-fullbleed">C. Text + Full-Bleed Image</option>
+            <option value="collage">D. Collage (2-4 Images)</option>
+            <option value="photo-caption">E. Photo + Caption</option>
+            <option value="split-caption">F. Split Caption</option>
+            <option value="cta">G. CTA (Last Slide)</option>
+            <option value="listicle-item">H. Listicle Item</option>
+            <option value="fact-box">I. Fact Box</option>
+            <option value="quote">J. Quote Slide</option>
+          </select>
+        </div>
+        <div id="cover-template-wrap">
+          <div id="template-list" class="template-grid"></div>
+          <div id="roundup-controls" class="hidden" style="margin-top:10px;">
+            <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px;">Roundup Period</label>
+            <div class="preset-row">
+              <button type="button" class="btn-chip roundup-period" data-text="What just happened in the world of luxury in the last 24 hours?">24 hours</button>
+              <button type="button" class="btn-chip roundup-period" data-text="What just happened in the world of luxury in the last 48 hours?">48 hours</button>
+              <button type="button" class="btn-chip roundup-period" data-text="Top luxury news of this week!">This week</button>
+            </div>
+          </div>
+          <div id="versus-controls" class="hidden" style="margin-top:10px;">
+            <div class="field-group">
+              <label for="versus-layout">Versus Layout</label>
+              <select id="versus-layout">
+                <option value="side">Side by Side (50/50)</option>
+                <option value="stacked">Stacked (Top/Bottom)</option>
+              </select>
+            </div>
+            <div class="slider-grid">
+              <div class="field-group"><label for="versus-l1">Left/Top Label</label><input id="versus-l1" type="text" placeholder="e.g. Chiron" /></div>
+              <div class="field-group"><label for="versus-l2">Right/Bottom Label</label><input id="versus-l2" type="text" placeholder="e.g. Jesko" /></div>
+            </div>
+            <div class="field-group">
+              <label for="versus-specs-input">Specs (up to 3 lines: Left | Label | Right)</label>
+              <textarea id="versus-specs-input" rows="2" placeholder="1,500 HP | Power | 1,600 HP&#10;$3.3M | Price | $3.0M"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copy Controls -->
+      <div class="card">
+        <h2>Copy &amp; Category Presets</h2>
+        <div id="cover-copy-fields">
+          <div class="field-group">
+            <label for="category-preset-select">Category Preset</label>
+            <div class="ai-row">
+              <select id="category-preset-select"></select>
+              <button id="edit-presets-btn" type="button" class="btn-chip">Settings</button>
+            </div>
+          </div>
+          <div id="custom-preset-drawer" class="fact-check-box hidden" style="margin-bottom:10px;">
+            <strong>Add Custom Category Preset</strong>
+            <div class="slider-grid" style="margin-bottom:8px;">
+              <input id="new-preset-tag" type="text" placeholder="Tag (e.g. Aviation)" />
+              <input id="new-preset-tint" type="color" value="#0c1a24" />
+            </div>
+            <button id="save-new-preset-btn" type="button" class="btn btn-secondary btn-sm">Add &amp; Save Preset</button>
+          </div>
+          <div class="field-group">
+            <label for="category-input">Category Tag</label>
+            <div class="ai-row">
+              <input id="category-input" type="text" placeholder="e.g. CARS, WATCHES, REAL ESTATE" value="REAL ESTATE" />
+              <button id="reset-category-pos-btn" type="button" class="btn-chip" style="flex:0 0 auto;">Reset position</button>
+              <button id="reset-tag-style-btn" type="button" class="btn-chip" style="flex:0 0 auto;">Reset tag</button>
+            </div>
+            <div class="slider-row" style="margin-top:8px;">
+              <label for="tag-font-size">Tag Font: <strong id="tag-font-size-val">34px</strong></label>
+              <input id="tag-font-size" type="range" min="34" max="56" value="34" />
+            </div>
+            <div class="slider-row">
+              <label for="tag-padding-x">Tag Width Pad: <strong id="tag-padding-x-val">26px</strong></label>
+              <input id="tag-padding-x" type="range" min="14" max="56" value="26" />
+            </div>
+            <div class="slider-row">
+              <label for="tag-padding-y">Tag Height Pad: <strong id="tag-padding-y-val">14px</strong></label>
+              <input id="tag-padding-y" type="range" min="8" max="32" value="14" />
+            </div>
+            <div class="slider-row">
+              <label for="tag-border-width">Tag Border: <strong id="tag-border-width-val">3px</strong></label>
+              <input id="tag-border-width" type="range" min="3" max="8" value="3" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="headline-input">Headline / Caption</label>
+            <textarea
+              id="headline-input"
+              rows="3"
+              placeholder="Type your editorial headline..."
+            >Gal Gadot's Malibu Penthouse Hits Market at $8.8M</textarea>
+          </div>
+          <div class="field-group">
+            <label for="subheadline-input">Subheadline (optional, 1 line)</label>
+            <input id="subheadline-input" type="text" placeholder="e.g. Oceanfront views across 4,200 sq ft" />
+          </div>
+          <div class="slider-row">
+            <label for="headline-size">Headline Size: <strong id="headline-size-val">80px</strong></label>
+            <input id="headline-size" type="range" min="68" max="96" value="80" />
+          </div>
+          <label class="checkbox-row">
+            <input id="auto-fit-toggle" type="checkbox" checked />
+            <span>Auto-fit headline (shrink 2px steps if &gt; 3 lines)</span>
+          </label>
+        </div>
+
+        <div id="body-copy-fields" class="hidden">
+          <div class="field-group">
+            <label for="body-text-input">Body Text (**bold** supported, max 4 paragraphs)</label>
+            <textarea
+              id="body-text-input"
+              rows="5"
+              placeholder="Write slide paragraphs separated by blank lines..."
+            ></textarea>
+          </div>
+          <label class="checkbox-row">
+            <input id="auto-bold-numbers" type="checkbox" checked />
+            <span>Auto-bold numbers &amp; years</span>
+          </label>
+        </div>
+
+        <div id="factbox-controls" class="hidden">
+          <div class="field-group">
+            <label for="factbox-input">Fact Stats (1-4 lines: Number | Label)</label>
+            <textarea id="factbox-input" rows="4" placeholder="$4.9M | Auction Price&#10;59 | Pieces Worldwide&#10;2027 | Delivery Year"></textarea>
+          </div>
+          <label class="checkbox-row">
+            <input id="factbox-strip-toggle" type="checkbox" />
+            <span>Show bottom image strip</span>
+          </label>
+        </div>
+
+        <div id="quote-controls" class="hidden">
+          <div class="field-group">
+            <label for="quote-text-input">Quote Text</label>
+            <textarea id="quote-text-input" rows="3" placeholder="Exact short quote..."></textarea>
+          </div>
+          <div class="slider-grid">
+            <div class="field-group"><label for="quote-author-input">Person Name</label><input id="quote-author-input" type="text" /></div>
+            <div class="field-group"><label for="quote-title-input">Title / Role</label><input id="quote-title-input" type="text" /></div>
+          </div>
+          <div class="field-group">
+            <label for="quote-bg-mode">Quote Background</label>
+            <select id="quote-bg-mode">
+              <option value="black">Solid Black</option>
+              <option value="blurred">Blurred Image</option>
+              <option value="full-bleed">Full-Bleed Dark Overlay</option>
+            </select>
+          </div>
+          <p class="hint" style="margin:0;color:var(--muted);font-size:12px;">Only use short, accurate quotes with the speaker credited.</p>
+        </div>
+
+        <div id="cta-controls" class="hidden">
+          <div class="field-group">
+            <label for="cta-preset-select">CTA Text Preset</label>
+            <select id="cta-preset-select">
+              <option value="Follow for more legendary moments from the worlds of luxury, wealth and global events">Legendary Moments (Default)</option>
+              <option value="Follow for more stories behind ...">Stories Behind ...</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="cta-text-input">CTA Text</label>
+            <textarea id="cta-text-input" rows="3"></textarea>
+          </div>
+          <div class="slider-grid">
+            <div class="slider-row">
+              <label for="cta-text-size">Text Size: <strong id="cta-text-size-val">66px</strong></label>
+              <input id="cta-text-size" type="range" min="44" max="88" value="66" />
+            </div>
+            <div class="slider-row">
+              <label for="cta-bottom-offset">Bottom Offset: <strong id="cta-bottom-offset-val">90px</strong></label>
+              <input id="cta-bottom-offset" type="range" min="40" max="260" value="90" />
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input id="cta-handle-toggle" type="checkbox" />
+            <span>Show @trillionairesmensclub handle at bottom</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Images & Gradient -->
+      <div class="card">
+        <h2>Images &amp; Gradient</h2>
+        <div id="fetched-picker-wrap" class="fetched-picker-wrap hidden">
+          <label class="picker-label">Fetched Article Images (click to set for this slide)</label>
+          <div id="fetched-thumb-grid" class="fetched-thumb-grid"></div>
+        </div>
+        <div class="dropzones">
+          <div class="dropzone" id="main-dropzone" tabindex="0">
+            <input type="file" id="main-file-input" accept="image/*" hidden />
+            <img id="main-thumb" class="thumb hidden" alt="Main preview" />
+            <div class="dropzone-label">
+              <strong>Main Image</strong>
+              <span>Drag &amp; drop or click</span>
+            </div>
+          </div>
+
+          <div class="dropzone hidden" id="secondary-dropzone" tabindex="0">
+            <input type="file" id="secondary-file-input" accept="image/*" hidden />
+            <img id="secondary-thumb" class="thumb hidden" alt="Secondary preview" />
+            <div class="dropzone-label">
+              <strong>2nd Image</strong>
+              <span>Split / Roundup / Versus</span>
+            </div>
+          </div>
+
+          <div class="dropzone hidden" id="third-dropzone" tabindex="0">
+            <input type="file" id="third-file-input" accept="image/*" hidden />
+            <img id="third-thumb" class="thumb hidden" alt="Third preview" />
+            <div class="dropzone-label">
+              <strong>3rd Strip (Roundup)</strong>
+              <span>Drag &amp; drop or click</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="slider-grid" style="margin-top:10px;">
+          <div class="field-group">
+            <label for="image-credit-input">Who took this photo? (Photographer / Image Source)</label>
+            <input id="image-credit-input" type="text" placeholder="e.g. John Doe / Getty Images" />
+          </div>
+          <div class="field-group">
+            <label for="image-credit-pos">Credit Position</label>
+            <select id="image-credit-pos">
+              <option value="top-left">Top-Left</option>
+              <option value="bottom-left">Bottom-Left</option>
+            </select>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input id="show-image-credit" type="checkbox" />
+          <span>Show "Image: ..." label on slide</span>
+        </label>
+
+        <div id="collage-controls" class="hidden" style="margin-top: 12px;">
+          <div class="field-group">
+            <label for="collage-preset">Collage Preset</label>
+            <select id="collage-preset">
+              <option value="2-overlap">2-Overlap</option>
+              <option value="3-grid" selected>3-Grid</option>
+              <option value="4-grid">4-Grid</option>
+            </select>
+          </div>
+          <button id="collage-upload-btn" type="button" class="btn btn-secondary btn-sm">
+            Upload 2-4 Collage Images
+          </button>
+          <input id="collage-files-input" type="file" accept="image/*" multiple hidden />
+        </div>
+
+        <div id="cutout-color-row" class="field-group hidden" style="margin-top: 12px;">
+          <label for="cutout-bg-color">Cutout Backdrop Color</label>
+          <input id="cutout-bg-color" type="color" value="#1a1a22" />
+        </div>
+
+        <div class="slider-row">
+          <label for="image-zoom">Image Zoom: <strong id="image-zoom-val">100%</strong></label>
+          <input id="image-zoom" type="range" min="100" max="220" value="100" />
+        </div>
+
+        <div class="nudge-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 10px;">
+          <div class="nudge-pad" aria-label="Image position nudge">
+            <button id="img-nudge-left" type="button" class="btn-chip nudge-btn" title="Move Left (Shift = 10%)">◀</button>
+            <div class="nudge-vert">
+              <button id="img-nudge-up" type="button" class="btn-chip nudge-btn" title="Move Up (Shift = 10%)">▲</button>
+              <button id="img-nudge-down" type="button" class="btn-chip nudge-btn" title="Move Down (Shift = 10%)">▼</button>
+            </div>
+            <button id="img-nudge-right" type="button" class="btn-chip nudge-btn" title="Move Right (Shift = 10%)">▶</button>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <span id="img-pos-readout" class="hint" style="font-size:12px;">Pos: 50%, 50%</span>
+            <button id="img-pos-reset" type="button" class="btn-chip">Reset Position &amp; Zoom</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <label for="gradient-opacity">Gradient Opacity: <strong id="gradient-opacity-val">100%</strong></label>
+          <input id="gradient-opacity" type="range" min="0" max="100" value="100" />
+        </div>
+
+        <div class="toggle-grid">
+          <label class="checkbox-row">
+            <input id="auto-tint-toggle" type="checkbox" />
+            <span>Auto tint gradient (vs Pure black)</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="auto-enhance-toggle" type="checkbox" />
+            <span>Auto enhance (+6% contrast, +8% sat)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Decorations (Arrow + Torn Edge) -->
+      <div class="card">
+        <h2>Slide Decorations</h2>
+        <div class="slider-row">
+          <label for="gradient-opacity">Gradient Opacity: <strong id="gradient-opacity-val">100%</strong></label>
+          <input id="gradient-opacity" type="range" min="0" max="100" value="100" />
+        </div>
+
+        <div class="toggle-grid">
+          <label class="checkbox-row">
+            <input id="show-arrow-toggle" type="checkbox" />
+            <span>Hand-drawn dotted curved arrow</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="show-torn-toggle" type="checkbox" />
+            <span>Torn-paper wavy divider (Full-bleed)</span>
+          </label>
+        </div>
+        <div id="arrow-sliders" class="hidden" style="margin-top: 10px;">
+          <div class="slider-grid">
+            <div class="slider-row">
+              <label for="arrow-x">Arrow X: <strong id="arrow-x-val">68%</strong></label>
+              <input id="arrow-x" type="range" min="0" max="100" value="68" />
+            </div>
+            <div class="slider-row">
+              <label for="arrow-y">Arrow Y: <strong id="arrow-y-val">34%</strong></label>
+              <input id="arrow-y" type="range" min="0" max="100" value="34" />
+            </div>
+          </div>
+          <div class="slider-row">
+            <label for="arrow-rot">Rotation: <strong id="arrow-rot-val">15°</strong></label>
+            <input id="arrow-rot" type="range" min="-180" max="180" value="15" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Circles (0/1/2/3) & Circle Library (Flags + Logos) -->
+      <div class="card">
+        <div class="card-head-row">
+          <h2>Circles (0–3) &amp; Library</h2>
+          <button type="button" class="btn-chip" id="swap-circles-btn">Swap Circles</button>
+        </div>
+
+        <div class="preset-row">
+          <span style="font-size:13px;color:var(--muted);">Count:</span>
+          <button type="button" class="btn-chip circle-count-btn active" data-count="0">0</button>
+          <button type="button" class="btn-chip circle-count-btn" data-count="1">1</button>
+          <button type="button" class="btn-chip circle-count-btn" data-count="2">2</button>
+          <button type="button" class="btn-chip circle-count-btn" data-count="3">3</button>
+        </div>
+
+        <div class="field-group">
+          <label for="circle-layout-preset">Layout Preset</label>
+          <select id="circle-layout-preset">
+            <option value="1-tl">1 Circle: Top-Left</option>
+            <option value="1-tr">1 Circle: Top-Right</option>
+            <option value="1-tc">1 Circle: Top-Center</option>
+            <option value="2-vs">2 Circles: Overlapping VS Pair</option>
+            <option value="2-bal">2 Circles: Left &amp; Right Balanced</option>
+            <option value="3-tri">3 Circles: Triangle Cluster</option>
+            <option value="3-row">3 Circles: Top Row</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row" style="margin-bottom:10px;">
+          <input id="circle-vs-toggle" type="checkbox" />
+          <span>Show "VS" badge between circles</span>
+        </label>
+
+        <div class="circle-tabs">
+          <button type="button" class="btn-chip active" id="tab-c1">Circle 1</button>
+          <button type="button" class="btn-chip" id="tab-c2">Circle 2</button>
+          <button type="button" class="btn-chip" id="tab-c3">Circle 3</button>
+        </div>
+
+        <div id="active-circle-editor" class="circle-pane">
+          <div class="dropzone compact" id="active-circle-dropzone" tabindex="0">
+            <input type="file" id="active-circle-file-input" accept="image/*" hidden />
+            <img id="active-circle-thumb" class="thumb hidden" alt="Active Circle" />
+            <div class="dropzone-label">
+              <strong id="active-circle-label">Circle 1 Image</strong>
+              <span>Drop image, drag from Extracted, or click to choose</span>
+            </div>
+          </div>
+          <button id="active-circle-remove-btn" type="button" class="btn-chip hidden" style="margin-top:6px;">✕ Remove Circle Image</button>
+          <div class="slider-grid">
+            <div class="field-group">
+              <label for="circle-style-select">Circle Style</label>
+              <select id="circle-style-select">
+                <option value="photo">Photo</option>
+                <option value="logo-black">Logo (Black)</option>
+                <option value="logo-white">Logo (White)</option>
+                <option value="logo-glass">Logo (Glass)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="circle-z">Z-Order</label>
+              <input id="circle-z" type="number" min="1" max="20" value="5" />
+            </div>
+          </div>
+          <div class="preset-row">
+            <label class="checkbox-row inline">
+              <input id="circle-shadow-toggle" type="checkbox" checked />
+              <span>Shadow</span>
+            </label>
+            <label class="checkbox-row inline">
+              <input id="circle-wavy-toggle" type="checkbox" />
+              <span>Wavy flag shading</span>
+            </label>
+          </div>
+          <div class="slider-grid">
+            <div class="slider-row">
+              <label for="circle-size">Size: <strong id="circle-size-val">230px</strong></label>
+              <input id="circle-size" type="range" min="60" max="460" value="230" />
+            </div>
+            <div class="slider-row">
+              <label for="circle-border">Border: <strong id="circle-border-val">3px</strong></label>
+              <input id="circle-border" type="range" min="0" max="12" value="3" />
+            </div>
+          </div>
+          <div class="slider-grid">
+            <div class="slider-row">
+              <label for="circle-x">X: <strong id="circle-x-val">5%</strong></label>
+              <input id="circle-x" type="range" min="-20" max="95" value="5" />
+            </div>
+            <div class="slider-row">
+              <label for="circle-y">Y: <strong id="circle-y-val">4%</strong></label>
+              <input id="circle-y" type="range" min="-20" max="95" value="4" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Circle Library: Flags & Logos -->
+        <div class="library-box">
+          <div class="circle-tabs" style="margin-bottom:8px;">
+            <button type="button" class="btn-chip active" id="lib-tab-flags">Flags</button>
+            <button type="button" class="btn-chip" id="lib-tab-logos">Logos</button>
+          </div>
+          <div class="ai-row" style="margin-bottom:8px;">
+            <input id="lib-search-input" type="text" placeholder="Search flags or logos..." />
+            <button id="upload-logo-btn" type="button" class="btn btn-secondary btn-sm hidden" style="flex:0 0 auto;">Upload Logo</button>
+            <input id="upload-logo-input" type="file" accept="image/*" hidden />
+          </div>
+          <div id="lib-grid" class="lib-grid"></div>
+        </div>
+      </div>
+
+      <!-- Brand Footer & Presets -->
+      <div class="card">
+        <h2>Brand Footer &amp; Presets</h2>
+        <div class="field-group">
+          <label for="brand-text">Brand Name</label>
+          <input id="brand-text" type="text" placeholder="e.g. trillionairesmensclub" value="trillionairesmensclub" />
+        </div>
+        <div class="field-group">
+          <label for="brand-style">Footer Style</label>
+          <select id="brand-style">
+            <option value="classic-sans" selected>Option 1: Classic Sans (Single Line)</option>
+            <option value="stacked-editorial">Option 2: Stacked Editorial (TRILLIONAIRES / Mens Club)</option>
+          </select>
+        </div>
+        <div class="brand-row">
+          <div class="field-group">
+            <label for="brand-position">Placement</label>
+            <select id="brand-position">
+              <option value="bottom-left" selected>Bottom-Left</option>
+              <option value="top-left">Top-Left</option>
+              <option value="top-right">Top-Right</option>
+              <option value="bottom-right">Bottom-Right</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Brand Logo (replaces text)</label>
+            <div class="logo-btn-row">
+              <button id="brand-logo-btn" type="button" class="btn btn-secondary btn-sm">Upload</button>
+              <button id="brand-logo-clear" type="button" class="btn btn-secondary btn-sm hidden">Clear</button>
+            </div>
+            <input id="brand-logo-input" type="file" accept="image/*" hidden />
+          </div>
+        </div>
+        <div id="brand-logo-controls" class="brand-logo-controls hidden">
+          <div class="slider-row">
+            <label for="brand-logo-size">Logo Size <span id="brand-logo-size-val">52px</span></label>
+            <input id="brand-logo-size" type="range" min="20" max="200" step="2" value="52" />
+          </div>
+          <div class="slider-row">
+            <label for="brand-logo-x">Logo X Offset <span id="brand-logo-x-val">0px</span></label>
+            <input id="brand-logo-x" type="range" min="-300" max="300" step="4" value="0" />
+          </div>
+          <div class="slider-row">
+            <label for="brand-logo-y">Logo Y Offset <span id="brand-logo-y-val">0px</span></label>
+            <input id="brand-logo-y" type="range" min="-300" max="300" step="4" value="0" />
+          </div>
+          <div class="slider-row">
+            <label for="brand-logo-opacity">Logo Opacity <span id="brand-logo-opacity-val">100%</span></label>
+            <input id="brand-logo-opacity" type="range" min="10" max="100" step="5" value="100" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input id="show-swipe" type="checkbox" checked />
+          <span>Show "SWIPE LEFT →" in footer</span>
+        </label>
+
+        <div class="preset-storage-row">
+          <button id="save-preset-btn" type="button" class="btn-chip">Save Brand Preset</button>
+          <button id="load-preset-btn" type="button" class="btn-chip">Load Brand Preset</button>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-bottom:8px;">
+        <label for="export-scale">Export Scale (PNG)</label>
+        <select id="export-scale">
+          <option value="2" selected>2x (2160 × 2700)</option>
+          <option value="3">3x (3240 × 4050)</option>
+        </select>
+      </div>
+
+      <div class="render-actions">
+        <button id="render-btn" class="btn btn-primary" type="button">
+          Render HQ PNG (2x)
+        </button>
+        <a id="download-link" class="btn btn-secondary hidden" download="luxury-post.png">
+          Download PNG
+        </a>
+      </div>
+    </section>
+
+    <section class="preview-panel">
+      <div id="contextual-toolbar" class="contextual-toolbar">
+        <div id="ctx-default-bar" class="ctx-bar">
+          <div class="ctx-bar-left">
+            <span id="preview-title" class="ctx-summary">Slide 1 of 1 · Click any element to edit</span>
+            <div class="ctx-quick-picks" title="Quick select element">
+              <button type="button" class="ctx-pick-btn" data-select-el="headline">Headline</button>
+              <button type="button" class="ctx-pick-btn" data-select-el="subheadline">Subheadline</button>
+              <button type="button" class="ctx-pick-btn" data-select-el="category">Tag</button>
+              <button type="button" class="ctx-pick-btn" data-select-el="brandLogo">Logo</button>
+              <button type="button" class="ctx-pick-btn" data-select-el="image">Image</button>
+            </div>
+          </div>
+          <span id="dimensions-badge" class="badge">1080 × 1350 (2x export)</span>
+        </div>
+        <div id="ctx-element-bar" class="ctx-bar hidden">
+          <div class="ctx-bar-left">
+            <span id="ctx-el-badge" class="ctx-el-badge">ELEMENT</span>
+            <div id="ctx-controls-slot" class="ctx-controls-slot"></div>
+          </div>
+          <div class="ctx-bar-right">
+            <button id="ctx-deselect-btn" type="button" class="ctx-icon-btn" title="Deselect (Esc)">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-stage" id="preview-stage">
+        <div id="preview-canvas" class="preview-canvas tpl-portrait">
+          <!-- Cover / Photo layers -->
+          <div id="pv-cover-view" class="pv-view">
+            <div id="pv-cover-frames" class="pv-cover-frames hidden"></div>
+            <div id="pv-edit-overlay" class="pv-edit-overlay hidden" tabindex="0" aria-label="Cover image and tag editing overlay">
+              <button id="pv-arrow-up" class="pv-img-arrow pv-img-arrow-up" type="button" title="Move image up 1% (Shift: 5%)">↑</button>
+              <button id="pv-arrow-down" class="pv-img-arrow pv-img-arrow-down" type="button" title="Move image down 1% (Shift: 5%)">↓</button>
+              <button id="pv-arrow-left" class="pv-img-arrow pv-img-arrow-left" type="button" title="Move image left 1% (Shift: 5%)">←</button>
+              <button id="pv-arrow-right" class="pv-img-arrow pv-img-arrow-right" type="button" title="Move image right 1% (Shift: 5%)">→</button>
+              <div id="pv-tag-hitbox" class="pv-tag-hitbox hidden" title="Drag category tag"></div>
+              <div id="pv-headline-hitbox" class="pv-el-hitbox hidden" data-el="headline" title="Click or drag headline"></div>
+              <div id="pv-subheadline-hitbox" class="pv-el-hitbox hidden" data-el="subheadline" title="Click or drag subheadline"></div>
+              <div id="pv-brand-hitbox" class="pv-el-hitbox hidden" data-el="brandLogo" title="Click or drag brand logo"></div>
+            </div>
+            <div id="pv-preview-error" class="pv-preview-error hidden">
+              <span id="pv-preview-error-msg">Failed to render preview.</span>
+              <button id="pv-retry-btn" type="button" class="btn btn-primary btn-sm">Retry</button>
+            </div>
+            <div id="pv-media-layer" class="pv-media-layer">
+              <img id="pv-main" class="pv-main" alt="" />
+            </div>
+            <div id="pv-secondary-wrap" class="pv-secondary-wrap hidden">
+              <img id="pv-secondary" class="pv-secondary" alt="" />
+            </div>
+            <div id="pv-floor-shadow" class="pv-floor-shadow hidden"></div>
+            <div class="pv-top-vignette"></div>
+            <div id="pv-scrim" class="pv-scrim"></div>
+            <div id="pv-editorial-block" class="pv-editorial-block">
+              <div id="pv-category" class="pv-category">REAL ESTATE</div>
+              <div id="pv-headline" class="pv-headline"></div>
+              <div id="pv-subheadline" class="pv-subheadline"></div>
+            </div>
+          </div>
+
+          <!-- Carousel Slide View (B-G) -->
+          <div id="pv-carousel-view" class="pv-view hidden"></div>
+
+          <!-- Shared Circles & Decorations -->
+          <div id="pv-circle1" class="pv-circle pv-circle-1" title="Drag Circle 1">
+            <img id="pv-circle1-img" alt="" />
+          </div>
+          <div id="pv-circle2" class="pv-circle pv-circle-2 hidden" title="Drag Circle 2">
+            <img id="pv-circle2-img" alt="" />
+          </div>
+          <div id="pv-circle3" class="pv-circle pv-circle-3 hidden" title="Drag Circle 3">
+            <img id="pv-circle3-img" alt="" />
+          </div>
+          <div id="pv-circle-vs" class="pv-circle-vs hidden">VS</div>
+          <div id="pv-image-credit" class="pv-image-credit hidden"></div>
+
+          <svg id="pv-arrow-svg" class="pv-arrow-svg hidden" viewBox="0 0 160 160">
+            <path d="M 20 20 Q 115 28 118 125" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>
+            <path d="M 96 108 L 118 130 L 138 106" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <!-- Shared Footer -->
+          <div id="pv-brand" class="pv-brand">
+            <img id="pv-brand-logo" class="pv-brand-logo hidden" alt="" />
+            <span id="pv-brand-text" class="pv-brand-text"></span>
+          </div>
+          <div id="pv-swipe" class="pv-swipe">SWIPE LEFT →</div>
+          <div id="pv-selection-box" class="pv-selection-box hidden">
+            <span class="pv-sel-handle tl"></span>
+            <span class="pv-sel-handle tr"></span>
+            <span class="pv-sel-handle bl"></span>
+            <span class="pv-sel-handle br"></span>
+          </div>
+          <div id="pv-quick-pill" class="pv-quick-pill hidden" role="toolbar" aria-label="Element quick actions">
+            <button id="pill-lock-btn" type="button" class="pv-pill-btn" title="Lock / Unlock position">🔒 Lock</button>
+            <button id="pill-reset-btn" type="button" class="pv-pill-btn" title="Reset position">↺ Reset</button>
+            <button id="pill-align-btn" type="button" class="pv-pill-btn" title="Align element">⫶ Align</button>
+            <button id="pill-hide-btn" type="button" class="pv-pill-btn" title="Hide element">👁 Hide</button>
+            <div id="pill-align-menu" class="pv-pill-align-menu hidden">
+              <button type="button" class="pv-pill-btn" data-pill-align="left">Left</button>
+              <button type="button" class="pv-pill-btn" data-pill-align="center">Center</button>
+              <button type="button" class="pv-pill-btn" data-pill-align="right">Right</button>
+            </div>
+          </div>
+
+          <div id="pv-safe-zone" class="pv-safe-zone hidden">
+            <div class="safe-zone-box"><span>COVER SAFE ZONE · 96px L/R · 48px B · 888px</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide Strip & Caption under Preview -->
+      <div class="circle-tabs" style="margin-top:10px;margin-bottom:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-chip active" id="bottom-tab-slides">Slides</button>
+        <button type="button" class="btn-chip" id="bottom-tab-caption">Caption</button>
+      </div>
+
+      <div id="bottom-pane-slides" class="slide-strip-bar" style="margin-top:0;border-top:none;padding-top:0;">
+        <div id="slide-strip" class="slide-strip"></div>
+        <div class="slide-strip-actions">
+          <button id="add-slide-btn" type="button" class="btn-chip">+ Add</button>
+          <button id="add-cta-slide-btn" type="button" class="btn-chip">+ CTA</button>
+          <button id="dup-slide-btn" type="button" class="btn-chip">Duplicate</button>
+          <button id="del-slide-btn" type="button" class="btn-chip">Delete</button>
+        </div>
+      </div>
+
+      <div id="bottom-pane-caption" class="hidden">
+        <div class="preset-row">
+          <button id="gen-caption-btn" type="button" class="btn btn-primary btn-sm" style="flex:0 0 auto;">Generate Caption</button>
+          <button id="copy-caption-btn" type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;">Copy Caption</button>
+          <label class="checkbox-row inline">
+            <input id="caption-emojis-toggle" type="checkbox" />
+            <span>Emojis</span>
+          </label>
+          <span id="caption-char-count" style="font-size:13px;color:var(--muted);margin-left:auto;">0 / 2200</span>
+        </div>
+        <textarea id="caption-output" rows="4" placeholder="Click Generate Caption to create a 4-paragraph Instagram caption with #TrillionairesMensClub..."></textarea>
+      </div>
+
+      <div id="bottom-pane-history" class="hidden">
+        <div class="ai-row" style="margin-bottom:8px;">
+          <input id="history-search-input" type="text" placeholder="Search saved posts..." />
+          <button id="save-as-template-btn" type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;">Save as Template</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+
+      <div id="bottom-pane-queue" class="hidden">
+        <div class="slider-grid" style="margin-bottom:8px;">
+          <input id="queue-title-input" type="text" placeholder="Story idea title..." />
+          <input id="queue-link-input" type="text" placeholder="Source link (optional)" />
+        </div>
+        <div class="ai-row" style="margin-bottom:8px;">
+          <select id="queue-category-select"></select>
+          <input id="queue-date-input" type="date" style="background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);" />
+          <button id="queue-add-btn" type="button" class="btn btn-primary btn-sm" style="flex:0 0 auto;">Add Idea</button>
+        </div>
+        <div class="ai-row" style="margin-bottom:8px;">
+          <select id="queue-filter-status">
+            <option value="">All Statuses</option>
+            <option value="Idea">Idea</option>
+            <option value="Draft">Draft</option>
+            <option value="Ready">Ready</option>
+            <option value="Posted">Posted</option>
+          </select>
+        </div>
+        <div id="queue-list" class="history-list"></div>
+      </div>
+
+      <div id="bottom-pane-grid" class="hidden">
+        <div class="preset-row" style="margin-bottom:8px;">
+          <label class="checkbox-row inline">
+            <input id="grid-draft-toggle" type="checkbox" checked />
+            <span>Preview with current draft at top-left</span>
+          </label>
+        </div>
+        <div id="ig-grid-preview" class="ig-grid-preview"></div>
+      </div>
+
+      <div id="bottom-pane-mix" class="hidden">
+        <div class="preset-row" style="margin-bottom:8px;">
+          <button type="button" class="btn-chip mix-days-btn" data-days="7">7d</button>
+          <button type="button" class="btn-chip mix-days-btn active" data-days="14">14d</button>
+          <button type="button" class="btn-chip mix-days-btn" data-days="30">30d</button>
+          <span id="mix-suggested-badge" class="badge" style="margin-left:auto;"></span>
+        </div>
+        <div id="mix-warnings" class="mix-warnings"></div>
+        <div id="mix-bars" class="mix-bars"></div>
+      </div>
+
+      <div id="bottom-pane-news" class="hidden">
+        <div class="ai-row" style="margin-bottom:8px;">
+          <input id="news-search-input" type="text" placeholder="Search headlines..." />
+          <select id="news-category-filter" style="max-width:160px;">
+            <option value="">All Buckets</option>
+            <option value="Watches">Watches</option>
+            <option value="Cars">Cars</option>
+            <option value="FORMULA 1">Formula 1</option>
+            <option value="Hotels">Hotels</option>
+            <option value="Fashion">Fashion</option>
+            <option value="Industry">Industry</option>
+            <option value="Celebs">Celebs</option>
+            <option value="Jewellery">Jewellery</option>
+            <option value="Real Estate & Yachts">Real Estate &amp; Yachts</option>
+            <option value="Founders">Founders</option>
+            <option value="Trending">Trending</option>
+          </select>
+          <button id="daily-brief-btn" type="button" class="btn btn-primary btn-sm" style="flex:0 0 auto;">Daily Brief (Top 10)</button>
+          <button id="refresh-news-btn" type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;">Refresh</button>
+        </div>
+        <div id="news-list" class="history-list" style="max-height:220px;"></div>
+      </div>
+    </section>
+  </main>
+      </section>
+
+      <!-- PAGE: READY TO POST -->
+      <section id="page-ready" class="app-page hidden">
+        <div class="page-card-container">
+          <div class="ready-toolbar">
+            <div class="preset-row" id="ready-filter-pills">
+              <button type="button" class="btn-chip active" data-status="all">All</button>
+              <button type="button" class="btn-chip" data-status="ready">Ready</button>
+              <button type="button" class="btn-chip" data-status="queued">Queued</button>
+              <button type="button" class="btn-chip" data-status="scheduled">Scheduled</button>
+              <button type="button" class="btn-chip" data-status="missed">Missed</button>
+              <button type="button" class="btn-chip" data-status="posted">Posted</button>
+            </div>
+            <input id="ready-search-input" type="search" placeholder="Search posts by title or category..." class="ready-search-input" />
+          </div>
+
+          <div id="ready-loading-skeleton" class="ready-grid hidden">
+            <div class="ready-skeleton"></div>
+            <div class="ready-skeleton"></div>
+            <div class="ready-skeleton"></div>
+          </div>
+
+          <div id="ready-empty-state" class="ready-empty hidden">
+            No posts yet. Render a carousel in Studio and it will appear here.
+          </div>
+
+          <div id="ready-posts-grid" class="ready-grid"></div>
+        </div>
+
+        <div id="ready-modal" class="ready-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ready-modal-title">
+          <div class="ready-modal">
+            <div class="ready-modal-head">
+              <div>
+                <span id="ready-modal-category" class="badge"></span>
+                <h2 id="ready-modal-title" style="margin:6px 0 0;font-size:17px;"></h2>
+              </div>
+              <button id="ready-modal-close" type="button" class="btn-chip">✕ Close</button>
+            </div>
+            <div class="ready-modal-body">
+              <div class="ready-modal-viewer">
+                <div class="ready-slide-stage" id="ready-slide-stage">
+                  <button id="ready-slide-prev" type="button" class="ready-slide-nav prev" aria-label="Previous slide">‹</button>
+                  <img id="ready-modal-img" alt="Slide preview" />
+                  <button id="ready-slide-next" type="button" class="ready-slide-nav next" aria-label="Next slide">›</button>
+                </div>
+                <div class="ready-slide-counter" id="ready-slide-counter">1 / 1</div>
+              </div>
+              <div class="ready-modal-caption-col">
+                <label for="ready-modal-caption" style="font-size:13px;font-weight:600;margin-bottom:6px;display:block;">Caption</label>
+                <textarea id="ready-modal-caption" rows="10" style="width:100%;"></textarea>
+                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                  <button id="ready-modal-save-caption" type="button" class="btn btn-primary btn-sm">Save Caption</button>
+                  <button id="ready-modal-copy-caption" type="button" class="btn btn-secondary btn-sm">Copy Caption</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="buffer-modal" class="ready-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="buffer-modal-title">
+          <div class="ready-modal buffer-modal-shell">
+            <div class="ready-modal-head buffer-modal-head">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge">BUFFER</span>
+                  <span id="buffer-modal-slide-count" class="buffer-slide-count-pill"></span>
+                </div>
+                <h2 id="buffer-modal-title" style="margin:6px 0 0;font-size:18px;">Schedule in Buffer</h2>
+                <p id="buffer-modal-post-title" class="buffer-post-subtitle"></p>
+              </div>
+              <button id="buffer-modal-close" type="button" class="btn-chip">✕ Close</button>
+            </div>
+
+            <div class="buffer-modal-grid">
+              <!-- Left Column: Channel, Slides, Caption -->
+              <div class="buffer-composer-col">
+                <div class="field-group" style="margin:0;">
+                  <label for="buffer-channel-select">Channel</label>
+                  <select id="buffer-channel-select" class="buffer-dark-select"></select>
+                </div>
+
+                <div id="buffer-slides-strip" class="buffer-slides-strip" aria-label="Carousel slides preview"></div>
+
+                <div class="field-group buffer-caption-wrap" style="margin:0;">
+                  <label for="buffer-caption-input">Caption &amp; Hashtags</label>
+                  <textarea id="buffer-caption-input" rows="7" class="buffer-dark-textarea" placeholder="Write your Instagram caption and hashtags..."></textarea>
+                  <div class="buffer-caption-meta">
+                    <span id="buffer-char-count">0 / 2,200</span>
+                    <span id="buffer-hashtag-count"># Remaining: 30</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Visual Calendar, Quick Slots, Time -->
+              <div class="buffer-schedule-col">
+                <div class="buffer-calendar-card">
+                  <div class="buffer-calendar-nav">
+                    <button id="buffer-cal-prev" type="button" class="buffer-cal-nav-btn" aria-label="Previous month">‹</button>
+                    <span id="buffer-cal-month-label" class="buffer-cal-month-label"></span>
+                    <button id="buffer-cal-next" type="button" class="buffer-cal-nav-btn" aria-label="Next month">›</button>
+                  </div>
+                  <div class="buffer-cal-weekdays">
+                    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                  </div>
+                  <div id="buffer-cal-days" class="buffer-cal-days"></div>
+                </div>
+
+                <div class="buffer-slots-section">
+                  <span class="buffer-section-label">Quick Posting Slots (IST)</span>
+                  <div id="buffer-quick-slots" class="buffer-quick-slots">
+                    <button type="button" class="buffer-slot-pill" data-time="12:00">12:00 PM</button>
+                    <button type="button" class="buffer-slot-pill" data-time="18:30">6:30 PM</button>
+                    <button type="button" class="buffer-slot-pill" data-time="20:30">8:30 PM</button>
+                    <button type="button" class="buffer-slot-pill" data-time="22:00">10:00 PM</button>
+                  </div>
+                </div>
+
+                <div class="buffer-time-row">
+                  <div class="field-group" style="margin:0;flex:1;">
+                    <label for="buffer-time-slot-select">Select Time</label>
+                    <select id="buffer-time-slot-select" class="buffer-dark-select"></select>
+                  </div>
+                  <div class="field-group" style="margin:0;width:130px;">
+                    <label for="buffer-time-input">Exact (IST)</label>
+                    <input id="buffer-time-input" type="time" class="buffer-dark-input" />
+                  </div>
+                </div>
+
+                <input id="buffer-date-input" type="hidden" />
+              </div>
+            </div>
+
+            <div id="buffer-modal-error" class="error-banner hidden" style="margin-top:12px;"></div>
+
+            <div class="buffer-modal-footer">
+              <div id="buffer-schedule-summary" class="buffer-schedule-summary"></div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button id="buffer-modal-cancel" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+                <button id="buffer-schedule-submit" type="button" class="btn btn-primary btn-sm">Schedule Post</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: SCHEDULED CONTENT -->
+      <section id="page-scheduled" class="app-page hidden">
+        <div class="page-card-container">
+          <div class="ready-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Scheduled Content</h2>
+              <p class="hint" style="margin:4px 0 0;">Keep Luxury Engine and your HTTPS Public Base URL running at publish time so scheduled posts go live automatically.</p>
+            </div>
+          </div>
+
+          <div id="scheduled-empty-state" class="ready-empty hidden">
+            No scheduled posts yet. Open Ready To Post and click Schedule on any post.
+          </div>
+
+          <div id="scheduled-posts-grid" class="ready-grid"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: QUEUE -->
+      <section id="page-queue" class="app-page hidden">
+        <div class="page-card-container" id="queue-page-mount"></div>
+      </section>
+
+      <!-- PAGE: HISTORY & GRID -->
+      <section id="page-history" class="app-page hidden">
+        <div class="page-grid-2">
+          <div class="page-card-container" id="history-page-mount"></div>
+          <div class="page-card-container" id="grid-page-mount"></div>
+        </div>
+        <div class="page-card-container" id="mix-page-mount" style="margin-top:18px;"></div>
+      </section>
+
+      <!-- PAGE: NEWS & DAILY BRIEF -->
+      <section id="page-news" class="app-page hidden">
+        <div class="page-card-container" id="news-page-mount"></div>
+      </section>
+
+      <!-- PAGE: SETTINGS (PeakCut style: AI, Connected apps [Instagram only], Storage, Appearance) -->
+      <section id="page-settings" class="app-page hidden">
+        <div class="settings-layout">
+          <div class="settings-subnav">
+            <button type="button" class="settings-nav-btn active" data-stab="ai">
+              <strong>⚡ AI</strong><span>Your AI service, model and key</span>
+            </button>
+            <button type="button" class="settings-nav-btn" data-stab="rss">
+              <strong>📡 RSS Feeder</strong><span>Custom luxury news websites</span>
+            </button>
+            <button type="button" class="settings-nav-btn" data-stab="apps">
+              <strong>🔗 Connected apps</strong><span>Instagram direct posting</span>
+            </button>
+            <button type="button" class="settings-nav-btn" data-stab="storage">
+              <strong>📁 Storage</strong><span>Where posts and images are kept</span>
+            </button>
+            <button type="button" class="settings-nav-btn" data-stab="appearance">
+              <strong>🎨 Appearance</strong><span>Theme and accent color</span>
+            </button>
+          </div>
+
+          <div class="settings-content">
+            <!-- Settings: AI -->
+            <div id="stab-ai" class="settings-pane">
+              <h3>AI</h3>
+              <p class="hint">Luxury Engine uses an AI model to turn news into 5-slide carousels, headlines, and captions.</p>
+              <div id="ai-test-badge" class="badge" style="display:inline-block;margin-bottom:14px;">Not tested</div>
+              <div class="field-group">
+                <label for="set-ai-provider">AI service</label>
+                <select id="set-ai-provider">
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="custom">Custom (OpenAI-compatible)</option>
+                  <option value="local">Local fallback</option>
+                </select>
+              </div>
+              <div class="field-group" id="set-ai-baseurl-wrap">
+                <label for="set-ai-baseurl">Base URL (for Custom / OpenRouter)</label>
+                <input id="set-ai-baseurl" type="text" placeholder="https://openrouter.ai/api/v1" />
+              </div>
+              <div class="field-group">
+                <label for="set-ai-key">API Key</label>
+                <input id="set-ai-key" type="password" placeholder="Paste your API key..." />
+                <span id="ai-key-source-note" class="hint" style="display:none;font-size:0.82em;color:var(--color-muted,#888);margin-top:3px;"></span>
+              </div>
+              <div class="field-group">
+                <label for="set-ai-model">Model</label>
+                <input id="set-ai-model" type="text" placeholder="openai/gpt-4o-mini or gemini-2.5-flash" />
+              </div>
+              <div class="preset-row">
+                <button id="save-test-ai-btn" type="button" class="btn btn-primary" style="flex:0 0 auto;">Save and test</button>
+                <button id="test-ai-again-btn" type="button" class="btn btn-secondary" style="flex:0 0 auto;">Test again</button>
+              </div>
+
+              <hr style="margin:22px 0;border:none;border-top:1px solid var(--border-color,#2a2a2f);" />
+              <h3>Hook Lab</h3>
+              <p class="hint">Automatically extracts verified article facts, tests 6 hook formulas, fact-checks every number and name, and picks the highest-scoring hook before writing slides.</p>
+              <div class="field-group">
+                <label class="toggle-row" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input id="set-hooklab-enabled" type="checkbox" />
+                  <span>Enable Hook Lab</span>
+                </label>
+              </div>
+              <div class="field-group">
+                <label for="set-hooklab-minscore">Minimum hook score (0–100)</label>
+                <input id="set-hooklab-minscore" type="number" min="0" max="100" value="70" />
+              </div>
+              <div class="field-group">
+                <label for="set-hooklab-mode">Review mode</label>
+                <select id="set-hooklab-mode">
+                  <option value="review">Send to Ready To Post for review</option>
+                  <option value="auto-buffer">Auto-post to Buffer</option>
+                </select>
+              </div>
+              <div class="preset-row">
+                <button id="save-hooklab-btn" type="button" class="btn btn-secondary" style="flex:0 0 auto;">Save Hook Lab settings</button>
+              </div>
+            </div>
+
+            <!-- Settings: RSS Feeder -->
+            <div id="stab-rss" class="settings-pane hidden">
+              <h3>RSS Feeder</h3>
+              <p class="hint">Add luxury news websites or RSS URLs here. Your Homepage and Daily Brief will only pull articles from the websites in this list.</p>
+              <div class="field-group">
+                <label for="set-rss-url">Website or RSS URL</label>
+                <input id="set-rss-url" type="url" placeholder="https://robbreport.com or https://www.hodinkee.com/articles.rss" />
+              </div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="set-rss-name">Source Name (optional)</label>
+                  <input id="set-rss-name" type="text" placeholder="Auto-detected if left blank" />
+                </div>
+                <div class="field-group">
+                  <label for="set-rss-category">Category</label>
+                  <select id="set-rss-category">
+                    <option value="Auto" selected>Auto-detect per article (Recommended)</option>
+                    <option value="Watches">Watches</option>
+                    <option value="Cars">Cars</option>
+                    <option value="FORMULA 1">FORMULA 1</option>
+                    <option value="Hotels">Hotels</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Industry">Industry</option>
+                    <option value="Celebs">Celebs</option>
+                    <option value="Jewellery">Jewellery</option>
+                    <option value="Real Estate &amp; Yachts">Real Estate &amp; Yachts</option>
+                    <option value="Founders">Founders</option>
+                    <option value="Trending">Trending</option>
+                  </select>
+                </div>
+              </div>
+              <div class="preset-row">
+                <button id="add-rss-btn" type="button" class="btn btn-primary" style="flex:0 0 auto;">Add Website</button>
+                <button id="clear-rss-btn" type="button" class="btn btn-secondary" style="flex:0 0 auto;">Remove All</button>
+              </div>
+              <div id="rss-feeder-status" class="hint" style="margin-top:8px;"></div>
+              <div id="rss-feeder-list" style="margin-top:16px; display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+
+            <!-- Settings: Connected apps (Instagram only) -->
+            <div id="stab-apps" class="settings-pane hidden">
+              <h3>Connected apps · Instagram</h3>
+              <p class="hint">Connect your Instagram Business or Creator account via Meta OAuth or a manual token.</p>
+
+              <div class="ig-status-card" id="ig-status-card">
+                <div>
+                  <div class="ig-status-title" id="ig-connection-status">Not connected</div>
+                  <div class="hint" id="ig-connection-sub" style="margin:2px 0 0;">Save your App ID &amp; Secret, then click Connect Instagram.</div>
+                </div>
+                <div class="preset-row" style="margin:0;">
+                  <button id="ig-connect-btn" type="button" class="btn btn-primary btn-sm" disabled>Connect Instagram</button>
+                  <button id="ig-reconnect-btn" type="button" class="btn btn-secondary btn-sm hidden">Reconnect</button>
+                  <button id="ig-disconnect-btn" type="button" class="btn btn-secondary btn-sm hidden">Disconnect</button>
+                </div>
+              </div>
+
+              <div class="field-group" style="margin-top:14px;">
+                <label for="set-ig-publicurl">Public Base URL (HTTPS URL for Meta image fetch, e.g. ngrok)</label>
+                <input id="set-ig-publicurl" type="url" placeholder="https://your-tunnel.ngrok-free.app" />
+              </div>
+
+              <div class="field-group">
+                <label for="ig-callback-url">OAuth Redirect URI (copy into Meta Business Login settings)</label>
+                <div class="ai-row">
+                  <input id="ig-callback-url" type="text" readonly value="http://localhost:3000/oauth/instagram/callback" />
+                  <button id="copy-ig-callback-btn" type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;">Copy</button>
+                </div>
+              </div>
+
+              <div class="slider-grid">
+                <div class="field-group"><label for="set-ig-appid">Instagram app ID</label><input id="set-ig-appid" type="text" placeholder="Meta Instagram App ID" /></div>
+                <div class="field-group"><label for="set-ig-secret">Instagram app secret</label><input id="set-ig-secret" type="password" placeholder="Enter Instagram App Secret" autocomplete="new-password" /></div>
+              </div>
+
+              <details style="margin:12px 0;">
+                <summary style="cursor:pointer;font-size:13px;color:var(--muted);font-weight:600;">Manual Token Fallback (User ID + Access Token)</summary>
+                <div class="slider-grid" style="margin-top:10px;">
+                  <div class="field-group"><label for="set-ig-userid">Instagram User ID</label><input id="set-ig-userid" type="text" placeholder="e.g. 178414..." /></div>
+                  <div class="field-group"><label for="set-ig-token">Access Token</label><input id="set-ig-token" type="password" placeholder="Long-lived Instagram access token" autocomplete="new-password" /></div>
+                </div>
+              </details>
+
+              <div class="preset-row">
+                <button id="save-ig-btn" type="button" class="btn btn-primary" style="flex:0 0 auto;">Save Instagram Settings</button>
+                <button id="test-ig-btn" type="button" class="btn btn-secondary" style="flex:0 0 auto;">Test Connection</button>
+                <span id="ig-test-badge" class="badge">Not tested</span>
+              </div>
+
+              <hr style="border:none;border-top:1px solid var(--border);margin:22px 0;" />
+
+              <h3>Buffer (Cloud Scheduling)</h3>
+              <p class="hint">Schedule Instagram carousels in Buffer so they publish automatically even when localhost is off.</p>
+
+              <div class="field-group">
+                <label for="set-buffer-key">Buffer API Key</label>
+                <input id="set-buffer-key" type="password" placeholder="Paste your Buffer API key..." autocomplete="new-password" />
+              </div>
+
+              <div class="preset-row">
+                <button id="save-buffer-btn" type="button" class="btn btn-primary" style="flex:0 0 auto;">Save Buffer Key</button>
+                <button id="test-buffer-btn" type="button" class="btn btn-secondary" style="flex:0 0 auto;">Test Connection</button>
+                <span id="buffer-test-badge" class="badge">Not tested</span>
+              </div>
+
+              <h4 style="margin:18px 0 6px;font-size:14px;">Cloudinary (Image Host for Buffer)</h4>
+              <p class="hint">Buffer requires public HTTPS image URLs. Slides are uploaded to your Cloudinary free-tier account before scheduling.</p>
+              <div class="slider-grid">
+                <div class="field-group"><label for="set-cld-cloudname">Cloud Name</label><input id="set-cld-cloudname" type="text" placeholder="e.g. dxyz12345" /></div>
+                <div class="field-group"><label for="set-cld-preset">Upload Preset (optional if using API Key + Secret)</label><input id="set-cld-preset" type="text" placeholder="Unsigned upload preset" /></div>
+              </div>
+              <div class="slider-grid">
+                <div class="field-group"><label for="set-cld-key">Cloudinary API Key</label><input id="set-cld-key" type="password" placeholder="API Key" autocomplete="new-password" /></div>
+                <div class="field-group"><label for="set-cld-secret">Cloudinary API Secret</label><input id="set-cld-secret" type="password" placeholder="API Secret" autocomplete="new-password" /></div>
+              </div>
+              <div class="preset-row">
+                <button id="save-cloudinary-btn" type="button" class="btn btn-secondary" style="flex:0 0 auto;">Save Cloudinary Settings</button>
+                <span id="cloudinary-status-badge" class="badge">Not configured</span>
+              </div>
+            </div>
+
+            <!-- Settings: Storage -->
+            <div id="stab-storage" class="settings-pane hidden">
+              <h3>Storage</h3>
+              <p class="hint">Everything Luxury Engine keeps is in one folder: rendered PNGs, ZIPs, history, queue, and logos.</p>
+              <div class="ai-row" style="margin-bottom:12px;">
+                <input id="storage-path-input" type="text" readonly />
+                <button id="open-storage-btn" type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;">Open folder</button>
+              </div>
+              <p id="storage-usage-text" class="hint"></p>
+            </div>
+
+            <!-- Settings: Appearance -->
+            <div id="stab-appearance" class="settings-pane hidden">
+              <h3>Appearance</h3>
+              <p class="hint">Customize the dashboard theme and accent color.</p>
+              <div class="slider-grid">
+                <div class="field-group">
+                  <label for="set-theme">Theme</label>
+                  <select id="set-theme">
+                    <option value="light">Light Main + Dark Sidebar (PeakCut)</option>
+                    <option value="dark">Full Dark Mode</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="set-accent">Accent Color</label>
+                  <select id="set-accent">
+                    <option value="orange">Warm Orange</option>
+                    <option value="gold">Luxury Gold</option>
+                  </select>
+                </div>
+              </div>
+              <button id="save-appearance-btn" type="button" class="btn btn-primary" style="flex:0 0 auto;">Save Appearance</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="preflight-modal" class="ready-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="preflight-modal-title">
+    <div class="ready-modal buffer-modal-shell" style="max-width:560px;">
+      <div class="ready-modal-head buffer-modal-head">
+        <div>
+          <span id="preflight-modal-badge" class="badge">PREFLIGHT</span>
+          <h2 id="preflight-modal-title" style="margin:6px 0 0;font-size:18px;">System Health Check</h2>
+          <p id="preflight-modal-subtitle" class="buffer-post-subtitle"></p>
+        </div>
+        <button id="preflight-modal-close" type="button" class="btn-chip">✕ Close</button>
+      </div>
+      <div id="preflight-checks-list" class="preflight-checks-list"></div>
+      <div class="buffer-modal-footer">
+        <button id="preflight-recheck-btn" type="button" class="btn btn-secondary btn-sm">Re-check</button>
+        <div style="display:flex;gap:8px;">
+          <button id="preflight-settings-btn" type="button" class="btn btn-secondary btn-sm">Go to Settings</button>
+          <button id="preflight-done-btn" type="button" class="btn btn-primary btn-sm">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ig-popup-backdrop" class="ig-popup-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ig-popup-title" aria-describedby="ig-popup-message">
+    <div id="ig-popup-card" class="ig-popup-card">
+      <div class="ig-popup-header">
+        <h3 id="ig-popup-title" class="ig-popup-title"></h3>
+        <p id="ig-popup-message" class="ig-popup-message"></p>
+      </div>
+      <div id="ig-popup-actions" class="ig-popup-actions"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="/cover-constants.js"></script>
+  <script src="/cover-template.js"></script>
+  <script src="/category-snap.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+
+body {
+  margin: 0;
+  width: 1080px;
+  height: 1350px;
+  position: relative;
+  font-family: Arial;
+  overflow: hidden;
+}
+
+/* MAIN CELEBRITY IMAGE (BOTTOM LAYER) */
+.main-image {
+  position: absolute;
+  width: 1080px;
+  height: 1350px;
+  object-fit: cover;
+}
+
+/* BACKGROUND DESIGN IMAGE (ABOVE CELEBRITY) */
+.background {
+  position: absolute;
+  width: 1080px;
+  height: 1350px;
+  object-fit: cover;
+}
+
+/* CIRCLE IMAGE */
+.circle-image {
+  position: absolute;
+  top: 80px;
+  left: 80px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 8px solid white;
+  object-fit: cover;
+}
+
+/* HEADLINE TEXT */
+.headline {
+  position: absolute;
+  bottom: 150px;
+  left: 80px;
+  width: 920px;
+  font-size: 55px;
+  font-weight: bold;
+  color: white;
+  line-height: 1.1;
+  text-shadow: 0px 0px 20px rgba(0,0,0,0.8);
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 1️⃣ MAIN IMAGE (BOTTOM) -->
+<img class="main-image" src="{{main_image}}">
+
+<!-- 2️⃣ YOUR BACKGROUND DESIGN -->
+<img class="background" src="background.png">
+
+<!-- 3️⃣ CIRCLE IMAGE -->
+<img class="circle-image" src="{{circle_image}}">
+
+<!-- 4️⃣ HEADLINE -->
+<div class="headline">
+{{headline}}
+</div>
+
+</body>
+</html>
