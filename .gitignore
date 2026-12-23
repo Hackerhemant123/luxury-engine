@@ -5,6 +5,7 @@
 
 # Local data, settings, and images (contains credentials & runtime state)
 data/
+data/settings.json
 
 # Rendered outputs & ready-to-post assets
 outputs/
